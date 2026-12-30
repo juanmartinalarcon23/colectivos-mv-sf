@@ -32,26 +32,19 @@ jobs:
       - name: Init Capacitor Android app
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Colectivos MV-SF" "com.example.colectivos" --web-dir www
           npx cap add android
           npx cap copy android
 
-      - name: Set app name
-        run: |
-          python3 -c '
-          p = "android/app/src/main/res/values/strings.xml"
-          txt = open(p, "r", encoding="utf-8").read()
-          txt = txt.replace(">Colectivos MV-SF<", ">Colectivos MV-SF<")
-          open(p, "w", encoding="utf-8").write(txt)
-          '
-
       - name: Build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: colectivos-mv-sf-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: ignore
