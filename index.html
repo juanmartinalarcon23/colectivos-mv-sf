@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colectivos Monte Vera ↔ Santa Fe</title>
+  <style>
+    :root {
+      --bg-top: #cfe1f0;
+      --bg-bottom: #e8f0f6;
+      --card: #f9fcff;
+      --surface: #edf4fa;
+      --text: #12202c;
+      --muted: #4b6175;
+      --border: #c5d7e6;
+      --accent: #0c5c8a;
+      --accent-2: #0e7490;
+      --accent-soft: #d9eef7;
+      --mv: #b91c1c;
+      --mv-soft: #fee2e2;
+      --lp: #1d4ed8;
+      --lp-soft: #dbeafe;
+      --paprocki: #c2410c;
+      --paprocki-soft: #ffedd5;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3c5d 0%, #0f5c8d 65%, #0e7490 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(11, 60, 93, 0.16);
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(12, 92, 138, 0.06);
+    }
+
+    .route-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .city-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .city-box small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--accent-2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .city-box strong {
+      font-size: 1rem;
+    }
+
+    button.swap {
+      border: 1px solid #0e7490;
+      background: #0e7490;
+      color: #ffffff;
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(14, 116, 144, 0.25);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(12, 92, 138, 0.25);
+    }
+
+    .next-card {
+      background: linear-gradient(135deg, #0e7490 0%, #0f5c8d 55%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(15, 92, 141, 0.22);
+    }
+
+    .next-card .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+    }
+
+    .next-card .big-time {
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .next-card .meta {
+      font-size: 0.92rem;
+      opacity: 0.96;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(12, 92, 138, 0.06);
+    }
+
+    .list-header {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: #1b4965;
+    }
+
+    .list-header span:last-child {
+      text-align: right;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .item:nth-child(even):not(.next) {
+      background: #f2f7fc;
+    }
+
+    .item:last-child { border-bottom: none; }
+    .item.past { opacity: 0.6; }
+    .item.next {
+      background: var(--ok-soft);
+      border-left: 4px solid var(--ok);
+      padding-left: 12px;
+    }
+
+    .time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .badge.mv { background: var(--mv-soft); color: var(--mv); }
+    .badge.lp { background: var(--lp-soft); color: var(--lp); }
+    .badge.paprocki { background: var(--paprocki-soft); color: var(--paprocki); }
+    .badge.eta { background: var(--accent-soft); color: var(--accent); }
+
+    .countdown {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ok);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Colectivos Monte Vera ↔ Santa Fe</h1>
+      <p>Horarios unificados · Vigentes desde el 28/12/2026</p>
+    </header>
+
+    <section class="controls">
+      <div class="route-row">
+        <div class="city-box">
+          <small>Origen</small>
+          <strong id="originLabel">Monte Vera</strong>
+        </div>
+        <button class="swap" id="swapBtn" title="Invertir sentido">⇄</button>
+        <div class="city-box">
+          <small>Destino</small>
+          <strong id="destLabel">Santa Fe</strong>
+        </div>
+      </div>
+
+      <div class="pills" id="dayPills">
+        <button class="pill active" data-day="auto">Hoy</button>
+        <button class="pill" data-day="habiles">Hábiles</button>
+        <button class="pill" data-day="sabados">Sábados</button>
+        <button class="pill" data-day="domingos">Domingos/Feriados</button>
+      </div>
+
+      <div class="pills" id="companyPills">
+        <button class="pill active" data-company="all">Todas</button>
+        <button class="pill" data-company="mv">Empresa Monte Vera SRL</button>
+        <button class="pill" data-company="lp">Empresa Laguna Paiva SRL</button>
+      </div>
+    </section>
+
+    <section class="next-card" id="nextCard">
+      <div class="label">Próximo colectivo</div>
+      <div class="big-time" id="nextTime">--:--</div>
+      <div class="meta" id="nextMeta">Calculando...</div>
+    </section>
+
+    <section class="list-card">
+      <div class="list-header">
+        <span>Horario</span>
+        <span>Empresa</span>
+        <span>Estado</span>
+      </div>
+      <div id="scheduleList"></div>
+    </section>
+
+    <footer>
+      * Sale de B° Paprocki · ** Termina en B° Paprocki · Laguna Paiva: horarios estimados de llegada.
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {
+      mv: {
+        name: "Empresa Monte Vera SRL",
+        habiles: {
+          "MV-SF": [
+            ["05:10", null], ["06:00", null], ["06:45", "sale_paprocki"], ["07:20", null],
+            ["08:00", null], ["09:00", null], ["09:55", "sale_paprocki"], ["11:00", null],
+            ["11:40", null], ["12:20", "sale_paprocki"], ["13:00", null], ["14:00", null],
+            ["15:00", null], ["16:00", null], ["17:00", null], ["17:25", "sale_paprocki"],
+            ["18:00", null], ["19:00", null], ["19:40", null], ["20:30", null], ["21:40", null]
+          ],
+          "SF-MV": [
+            ["06:10", null], ["07:00", null], ["07:50", null], ["08:20", null],
+            ["09:00", null], ["10:00", null], ["11:00", null], ["12:00", "termina_paprocki"],
+            ["12:40", null], ["13:30", null], ["14:00", "termina_paprocki"], ["15:00", null],
+            ["16:00", null], ["17:00", null], ["18:00", null], ["18:30", null],
+            ["19:00", null], ["20:00", null], ["20:40", null], ["21:30", "termina_paprocki"],
+            ["22:30", null]
+          ]
+        },
+        finde: {
+          "MV-SF": [
+            ["05:10", null], ["06:10", null], ["07:00", null], ["08:00", null],
+            ["09:00", null], ["10:00", null], ["11:00", null], ["12:00", null],
+            ["13:00", null], ["15:00", null], ["16:00", null], ["17:00", null],
+            ["18:00", null], ["18:50", null], ["19:50", null], ["21:40", null]
+          ],
+          "SF-MV": [
+            ["06:00", null], ["07:00", null], ["08:00", null], ["09:00", null],
+            ["10:00", null], ["11:00", null], ["12:00", null], ["13:00", null],
+            ["14:00", null], ["15:55", null], ["17:00", null], ["18:00", null],
+            ["18:55", null], ["19:45", null], ["20:45", null], ["22:30", null]
+          ]
+        }
+      },
+      lp: {
+        name: "Empresa Laguna Paiva SRL",
+        habiles: {
+          "MV-SF": [
+            ["05:45", "06:20"], ["06:30", "07:05"], ["07:00", "07:35"], ["08:20", "08:55"],
+            ["09:55", "10:30"], ["11:20", "11:55"], ["12:20", "12:55"], ["13:40", "14:15"],
+            ["15:20", "15:55"], ["16:40", "17:15"], ["18:40", "19:10"], ["20:10", "20:40"],
+            ["21:40", "22:10"]
+          ],
+          "SF-MV": [
+            ["06:20", "06:55"], ["07:10", "07:45"], ["09:00", "09:35"], ["10:00", "10:35"],
+            ["11:30", "12:05"], ["12:15", "12:50"], ["13:30", "14:05"], ["14:30", "15:05"],
+            ["16:15", "16:50"], ["17:45", "18:20"], ["19:15", "19:50"], ["20:45", "21:20"],
+            ["22:15", "22:50"]
+          ]
+        },
+        sabados: {
+          "MV-SF": [
+            ["06:30", "07:05"], ["07:45", "08:20"], ["09:30", "10:05"], ["12:00", "12:35"],
+            ["13:30", "14:05"], ["15:30", "16:05"], ["17:30", "18:05"], ["19:30", "20:05"],
+            ["21:30", "22:05"]
+          ],
+          "SF-MV": [
+            ["07:30", "08:05"], ["09:30", "10:05"], ["11:15", "11:50"], ["13:15", "13:50"],
+            ["14:15", "14:50"], ["16:30", "17:05"], ["18:30", "19:05"], ["20:15", "20:50"],
+            ["22:15", "22:50"]
+          ]
+        },
+        domingos: {
+          "MV-SF": [
+            ["06:30", "07:05"], ["09:30", "10:05"], ["12:30", "13:05"], ["15:30", "16:05"],
+            ["17:30", "18:05"], ["19:30", "20:05"], ["21:30", "22:05"]
+          ],
+          "SF-MV": [
+            ["07:30", "08:05"], ["10:20", "10:55"], ["13:15", "13:50"], ["16:30", "17:05"],
+            ["18:30", "19:05"], ["20:15", "20:50"], ["22:15", "22:50"]
+          ]
+        }
+      }
+    };
+
+    const GRACE_MINUTES = 20;
+    let dir = "MV-SF";
+    let dayMode = "auto";
+    let companyFilter = "all";
+
+    const toMin = (hhmm) => {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    };
+
+    const resolveDayType = () => {
+      if (dayMode !== "auto") return dayMode;
+      const d = new Date().getDay();
+      if (d === 0) return "domingos";
+      if (d === 6) return "sabados";
+      return "habiles";
+    };
+
+    const getEntries = (dayType) => {
+      const rows = [];
+      const companies = companyFilter === "all" ? ["mv", "lp"] : [companyFilter];
+
+      for (const c of companies) {
+        let list = [];
+        if (c === "mv") {
+          const bucket = dayType === "habiles" ? DATA.mv.habiles : DATA.mv.finde;
+          list = (bucket[dir] || []).map(([time, note]) => ({
+            company: "mv",
+            companyName: DATA.mv.name,
+            time,
+            note
+          }));
+        } else {
+          const bucket = DATA.lp[dayType];
+          list = (bucket[dir] || []).map(([time, eta]) => ({
+            company: "lp",
+            companyName: DATA.lp.name,
+            time,
+            eta
+          }));
+        }
+        rows.push(...list);
+      }
+
+      return rows.sort((a, b) => toMin(a.time) - toMin(b.time));
+    };
+
+    const render = () => {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const dayType = resolveDayType();
+      const isAutoToday = dayMode === "auto";
+
+      document.getElementById("originLabel").textContent = dir === "MV-SF" ? "Monte Vera" : "Santa Fe";
+      document.getElementById("destLabel").textContent = dir === "MV-SF" ? "Santa Fe" : "Monte Vera";
+
+      const allEntries = getEntries(dayType);
+      const visibleEntries = isAutoToday
+        ? allEntries.filter((e) => toMin(e.time) - nowMin > -GRACE_MINUTES)
+        : allEntries;
+
+      const nextIdx = visibleEntries.findIndex((e) => toMin(e.time) >= nowMin);
+      const next = nextIdx >= 0 ? visibleEntries[nextIdx] : null;
+
+      const nextTimeEl = document.getElementById("nextTime");
+      const nextMetaEl = document.getElementById("nextMeta");
+
+      if (next) {
+        const diff = toMin(next.time) - nowMin;
+        const metaParts = [
+          next.companyName,
+          diff === 0 ? "Sale ahora" : `En ${diff} min`
+        ];
+
+        if (next.eta) {
+          metaParts.push(`Llega ~${next.eta}`);
+        } else if (next.note === "sale_paprocki") {
+          metaParts.push("* Sale de B° Paprocki");
+        } else if (next.note === "termina_paprocki") {
+          metaParts.push("** Termina en B° Paprocki");
+        }
+
+        nextTimeEl.textContent = next.time;
+        nextMetaEl.innerHTML = metaParts.map((p) => `<span>${p}</span>`).join("<span>•</span>");
+      } else {
+        nextTimeEl.textContent = "Sin más salidas";
+        nextMetaEl.textContent = "No quedan servicios hoy en este sentido con el filtro actual.";
+      }
+
+      const listEl = document.getElementById("scheduleList");
+      if (visibleEntries.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No hay colectivos próximos ni salidas recientes (últimos ${GRACE_MINUTES} min).</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleEntries.map((e, i) => {
+        const diff = toMin(e.time) - nowMin;
+        const cls = isAutoToday && i === nextIdx ? "item next" : diff < 0 ? "item past" : "item";
+        const badges = [`<span class="badge ${e.company}">${e.companyName}</span>`];
+        if (e.eta) badges.push(`<span class="badge eta">Llega ~${e.eta}</span>`);
+        if (e.note === "sale_paprocki") badges.push(`<span class="badge paprocki">* Sale B° Paprocki</span>`);
+        if (e.note === "termina_paprocki") badges.push(`<span class="badge paprocki">** Termina B° Paprocki</span>`);
+
+        const rightText = !isAutoToday
+          ? "Programado"
+          : i === nextIdx
+            ? (diff === 0 ? "Ahora" : `En ${diff} min`)
+            : diff < 0 ? `Salió hace ${Math.abs(diff)} min` : `+${diff}m`;
+
+        return `
+          <div class="${cls}">
+            <div class="time">${e.time}</div>
+            <div class="badges">${badges.join("")}</div>
+            <div class="countdown">${rightText}</div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    document.getElementById("swapBtn").addEventListener("click", () => {
+      dir = dir === "MV-SF" ? "SF-MV" : "MV-SF";
+      render();
+    });
+
+    document.querySelectorAll("#dayPills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#dayPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        dayMode = btn.dataset.day;
+        render();
+      });
+    });
+
+    document.querySelectorAll("#companyPills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#companyPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        companyFilter = btn.dataset.company;
+        render();
+      });
+    });
+
+    render();
+    setInterval(render, 30000);
+  </script>
+</body>
+</html>
